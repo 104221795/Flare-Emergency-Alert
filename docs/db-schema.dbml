@@ -1,0 +1,84 @@
+Table admin {
+    id int [pk]
+    username string [unique]
+    password string
+    email string [unique]
+    google_sub string
+    role string
+}
+
+Table audit_logs {
+    id int [pk]
+    correlation_id string
+    event_type string
+    status string
+    admin_id int [ref: > admin.id, null]
+    actor string
+    meta_data json
+    created_at datetime
+}
+
+Table password_reset_tokens {
+    id int [pk]
+    admin_id int [ref: > admin.id]
+    token_hash string [unique]
+    expires_at datetime
+    used boolean
+    created_at datetime
+    used_at datetime
+}
+
+Table conversations {
+    id uuid [pk]
+    title string
+    status string
+    is_pinned boolean
+    is_highlighted boolean
+    is_deleted boolean
+    planned_for datetime
+    deleted_at datetime
+    last_message_at datetime
+    created_at datetime
+    updated_at datetime
+    notes text
+}
+
+Table messages {
+    id int [pk]
+    conversation_id uuid [ref: > conversations.id]
+    correlation_id string
+    external_id string
+    role string
+    message_type string
+    language string
+    severity string
+    subject string
+    body text
+    translations json
+    similarity_scores json
+    confidence_score float
+    flagged boolean
+    is_pinned boolean
+    is_highlighted boolean
+    is_deleted boolean
+    planned_for datetime
+    deleted_at datetime
+    edited_at datetime
+    agent_name string
+    agent_type string
+    status string
+    created_at datetime
+    updated_at datetime
+}
+
+Table recipients {
+    id int [pk]
+    name string
+    department string
+    email string
+    phone_number string
+    is_active boolean
+    notes text
+    created_at datetime
+    updated_at datetime
+}

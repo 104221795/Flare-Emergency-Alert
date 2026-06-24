@@ -1,0 +1,182 @@
+digraph Architecture {
+    // Global styling
+    fontname="Inter, Segoe UI, Roboto, Helvetica"
+    fontsize=12
+    nodesep=0.6
+    ranksep=0.8
+    splines=true
+    overlap=false
+    rankdir=LR
+
+    // Node default templates
+    node [fontname="Inter, Segoe UI, Roboto", fontsize=11, shape=box, style="filled,rounded", width=2, height=0.6]
+    edge [fontname="Inter, Segoe UI, Roboto", fontsize=9, color="#455a64", arrowhead=normal, arrowsize=0.8]
+
+    // User
+    USER [label="School Admin / Operator", fillcolor="#fff7ed", color="#ea580c", penwidth=2, fontcolor="#111827"]
+
+    subgraph cluster_FRONTEND {
+        label="Frontend - Next.js"
+        fontname="Inter Bold, Segoe UI, Roboto"
+        fontsize=13
+        style="filled,dashed"
+        fillcolor="#fafafa"
+        color="#d1d5db"
+
+        UI [label="Operator Console\nDashboard, Admin, History, Monitor, Auth", fillcolor="#fff7ed", color="#ea580c", penwidth=2]
+        VOICE_UI [label="Voice Input", fillcolor="#fff7ed", color="#ea580c", penwidth=2]
+        REVIEW_UI [label="Human Review & Confirmation", fillcolor="#fff7ed", color="#ea580c", penwidth=2]
+    }
+
+    subgraph cluster_BACKEND {
+        label="Backend - FastAPI"
+        fontname="Inter Bold, Segoe UI, Roboto"
+        fontsize=13
+        style="filled,dashed"
+        fillcolor="#fafafa"
+        color="#d1d5db"
+
+        AUTH [label="Auth & RBAC\nLogin, roles, reset password", fillcolor="#eff6ff", color="#2563eb", penwidth=2]
+        RECIPIENTS [label="Recipient Admin\nCSV import, dedupe, test contacts", fillcolor="#eff6ff", color="#2563eb", penwidth=2]
+        ORCH_API [label="Workflow APIs\nDraft, translate, approve, send", fillcolor="#eff6ff", color="#2563eb", penwidth=2]
+        HISTORY [label="History APIs\nAlert workflows and messages", fillcolor="#eff6ff", color="#2563eb", penwidth=2]
+        MONITOR_API [label="Monitor APIs\nmetrics, recent events, audit log", fillcolor="#eff6ff", color="#2563eb", penwidth=2]
+        VOICE_API [label="Voice API\naudio upload and transcription", fillcolor="#eff6ff", color="#2563eb", penwidth=2]
+        SMS_CALLBACK [label="SMS Callback API\ndelivery receipt updates", fillcolor="#eff6ff", color="#2563eb", penwidth=2]
+        TEST_DISPATCH [label="Test Dispatch APIs\nemail, SMS, Telegram", fillcolor="#eff6ff", color="#2563eb", penwidth=2]
+        SAFETY [label="Safety Controls\nRBAC checks, guardrails, validation, rate limits", fillcolor="#eff6ff", color="#2563eb", penwidth=2]
+    }
+
+    subgraph cluster_WORKFLOW {
+        label="LangGraph Agent Workflows"
+        fontname="Inter Bold, Segoe UI, Roboto"
+        fontsize=13
+        style="filled,dashed"
+        fillcolor="#fafafa"
+        color="#d1d5db"
+
+        DRAFT_GRAPH [label="Drafting Graph", fillcolor="#faf5ff", color="#9333ea", penwidth=2]
+        TRANSLATION_GRAPH [label="Translation Graph", fillcolor="#faf5ff", color="#9333ea", penwidth=2]
+        DISPATCH_GRAPH [label="Dispatch Graph", fillcolor="#faf5ff", color="#9333ea", penwidth=2]
+        MONITOR_GRAPH [label="Monitor Graph", fillcolor="#faf5ff", color="#9333ea", penwidth=2]
+        FALLBACK [label="Retry / Fallback Logic", fillcolor="#faf5ff", color="#9333ea", penwidth=2]
+    }
+
+    subgraph cluster_AGENTS {
+        label="Agents & Services"
+        fontname="Inter Bold, Segoe UI, Roboto"
+        fontsize=13
+        style="filled,dashed"
+        fillcolor="#fafafa"
+        color="#d1d5db"
+
+        DRAFTER [label="Drafter Agent", fillcolor="#faf5ff", color="#9333ea", penwidth=2]
+        TRANSLATOR [label="Translator Agent", fillcolor="#faf5ff", color="#9333ea", penwidth=2]
+        DISTRIBUTOR [label="Distributor Agent", fillcolor="#faf5ff", color="#9333ea", penwidth=2]
+        MONITOR_AGENT [label="Monitor Agent", fillcolor="#faf5ff", color="#9333ea", penwidth=2]
+        HISTORY_SERVICE [label="History Service", fillcolor="#eff6ff", color="#2563eb", penwidth=2]
+        AUDIT_SERVICE [label="Audit Logger", fillcolor="#fefce8", color="#ca8a04", penwidth=2]
+    }
+
+    subgraph cluster_DATA {
+        label="Data Layer"
+        fontname="Inter Bold, Segoe UI, Roboto"
+        fontsize=13
+        style="filled,dashed"
+        fillcolor="#fafafa"
+        color="#d1d5db"
+
+        POSTGRES [label="PostgreSQL\nadmins, recipients, conversations, messages, audit_logs, password_reset_tokens", fillcolor="#f1f5f9", color="#475569", penwidth=2]
+        REDIS [label="Redis\nrate-limit state", fillcolor="#f1f5f9", color="#475569", penwidth=2]
+    }
+
+    subgraph cluster_EXTERNAL {
+        label="External Integrations"
+        fontname="Inter Bold, Segoe UI, Roboto"
+        fontsize=13
+        style="filled,dashed"
+        fillcolor="#fafafa"
+        color="#d1d5db"
+
+        AI_PROVIDERS [label="AI Providers\nGemini / OpenAI / Ollama", fillcolor="#ecfdf5", color="#16a34a", penwidth=2]
+        TRANSCRIPTION [label="OpenAI Transcription", fillcolor="#ecfdf5", color="#16a34a", penwidth=2]
+        SENDGRID [label="SendGrid Email", fillcolor="#ecfdf5", color="#16a34a", penwidth=2]
+        MACRODROID [label="MacroDroid SMS Webhook", fillcolor="#ecfdf5", color="#16a34a", penwidth=2]
+        TELEGRAM [label="Telegram Bot API", fillcolor="#ecfdf5", color="#16a34a", penwidth=2]
+        PHONE [label="Android Phone\nSMS send + callback", fillcolor="#ecfdf5", color="#16a34a", penwidth=2]
+    }
+
+    // Frontend entry
+    USER -> UI
+    UI -> VOICE_UI [style=dashed]
+    UI -> REVIEW_UI [style=dashed]
+
+    // Frontend to backend APIs
+    UI -> AUTH
+    UI -> RECIPIENTS
+    UI -> ORCH_API
+    UI -> HISTORY
+    UI -> MONITOR_API
+    UI -> TEST_DISPATCH
+    VOICE_UI -> VOICE_API
+    REVIEW_UI -> ORCH_API
+
+    // Safety controls around sensitive APIs
+    AUTH -> SAFETY [style=dashed]
+    RECIPIENTS -> SAFETY [style=dashed]
+    ORCH_API -> SAFETY [style=dashed]
+    TEST_DISPATCH -> SAFETY [style=dashed]
+    MONITOR_API -> SAFETY [style=dashed]
+
+    // API to workflow graphs
+    ORCH_API -> DRAFT_GRAPH
+    ORCH_API -> TRANSLATION_GRAPH
+    ORCH_API -> DISPATCH_GRAPH
+    MONITOR_API -> MONITOR_GRAPH
+
+    // Graphs to agents/services
+    DRAFT_GRAPH -> DRAFTER
+    TRANSLATION_GRAPH -> TRANSLATOR
+    DISPATCH_GRAPH -> DISTRIBUTOR
+    DISPATCH_GRAPH -> FALLBACK
+    MONITOR_GRAPH -> MONITOR_AGENT
+
+    // AI and voice integrations
+    DRAFTER -> AI_PROVIDERS
+    TRANSLATOR -> AI_PROVIDERS
+    VOICE_API -> TRANSCRIPTION
+
+    // Delivery integrations
+    DISTRIBUTOR -> SENDGRID
+    DISTRIBUTOR -> MACRODROID
+    DISTRIBUTOR -> TELEGRAM
+    TEST_DISPATCH -> DISTRIBUTOR
+    FALLBACK -> DISTRIBUTOR
+
+    // SMS callback loop
+    MACRODROID -> PHONE
+    PHONE -> SMS_CALLBACK
+
+    // History persistence
+    HISTORY -> HISTORY_SERVICE
+    ORCH_API -> HISTORY_SERVICE
+    SMS_CALLBACK -> HISTORY_SERVICE
+
+    // Data storage
+    AUTH -> POSTGRES
+    RECIPIENTS -> POSTGRES
+    HISTORY_SERVICE -> POSTGRES
+    MONITOR_API -> POSTGRES
+    AUDIT_SERVICE -> POSTGRES
+    SAFETY -> REDIS [style=dashed]
+
+    // Audit logging
+    AUTH -> AUDIT_SERVICE
+    RECIPIENTS -> AUDIT_SERVICE
+    ORCH_API -> AUDIT_SERVICE
+    TEST_DISPATCH -> AUDIT_SERVICE
+    SMS_CALLBACK -> AUDIT_SERVICE
+
+    // Monitor reads audit/log data
+    AUDIT_SERVICE -> MONITOR_GRAPH [style=dashed, label="logs"]
+}

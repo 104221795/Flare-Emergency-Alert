@@ -1,0 +1,42 @@
+{
+  "name": "frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:unit": "vitest run tests/unit",
+    "test:components": "vitest run tests/components",
+    "test:hooks": "vitest run tests/hooks",
+    "test:pages": "vitest run tests/pages",
+    "test:e2e": "playwright test",
+    "test:ci": "npm run lint && npm run build && npm run test"
+  },
+  "dependencies": {
+    "@react-oauth/google": "^0.13.5",
+    "framer-motion": "^12.38.0",
+    "lucide-react": "^1.11.0",
+    "next": "16.2.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "latest",
+    "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "latest",
+    "@testing-library/react": "latest",
+    "@testing-library/user-event": "latest",
+    "@vitejs/plugin-react": "5.0.4",
+    "autoprefixer": "^10.5.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.4",
+    "jsdom": "^26.1.0",
+    "postcss": "^8.5.12",
+    "tailwindcss": "^4.2.4",
+    "vitest": "3.2.4"
+  }
+}

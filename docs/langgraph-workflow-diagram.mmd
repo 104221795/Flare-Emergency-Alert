@@ -1,0 +1,100 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ffffff', 'edgeColor': '#455a64', 'fontFamily': 'Segoe UI, Roboto, Helvetica' }}}%%
+flowchart LR
+    %% Class Definitions
+    classDef human fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#333,font-weight:bold
+    classDef agent fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#333,font-weight:bold
+    classDef monitor fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#333
+    classDef logic fill:#fffde7,stroke:#fbc02d,stroke-width:2px,color:#333
+    classDef data fill:#eceff1,stroke:#455a64,stroke-width:2px,color:#333
+    classDef status fill:#f1f8e9,stroke:#689f38,stroke-width:1px,color:#333
+
+    %% Main Human Flow
+    A["Admin Creates Alert"]:::human
+    E["Admin Reviews Draft"]:::human
+    Q{"Translate?"}:::logic
+    T_REVIEW["Admin Reviews Translation"]:::human
+    I["Admin Approves Send"]:::human
+    O["History, Monitor & Audit Logs"]:::data
+
+    %% Drafting Graph
+    subgraph DG ["Drafting Graph"]
+        direction TB
+        B["Drafter Agent"]:::agent
+        C["Monitoring Workflow"]:::monitor
+        D["Human Review Checkpoint"]:::logic
+        P["Platform Decision"]:::status
+
+        B --> C
+        C --> D
+        D --> P
+    end
+
+    %% Translation Graph
+    subgraph TG ["Translation Graph"]
+        direction TB
+        F["Translator Agent"]:::agent
+        G["Monitoring Workflow"]:::monitor
+        H["Translations Ready"]:::status
+
+        F --> G
+        G --> H
+    end
+
+    %% Dispatch Graph
+    subgraph SG ["Dispatch Graph"]
+        direction TB
+        J["Distributor Agent<br/>Email / SMS / Telegram"]:::agent
+        K["Monitoring Workflow"]:::monitor
+        L{"Retry or Fallback Needed?"}:::logic
+        R["Retry Send"]:::status
+        M["Fallback Platform"]:::status
+        N["Delivery Complete"]:::status
+
+        J --> K
+        K --> L
+        L -- "Retry" --> R
+        R --> J
+        L -- "Fallback" --> M
+        M --> J
+        L -- "Complete" --> N
+    end
+
+    %% Monitoring Graph
+    subgraph MG ["Monitoring Graph"]
+        direction TB
+        X["Load Audit Logs"]:::data
+        Y["Monitor Agent"]:::monitor
+
+        X --> Y
+    end
+
+    %% Main Flow Connections
+    A --> B
+    P --> E
+    E --> Q
+    Q -- "Yes" --> F
+    Q -- "No" --> I
+    H --> T_REVIEW
+    T_REVIEW --> I
+    I --> J
+    N --> O
+
+    %% Monitoring Workflow Detail
+    C -.-> X
+    G -.-> X
+    K -.-> X
+    Y -.-> C
+    Y -.-> G
+    Y -.-> K
+
+    %% Persistence / Observability
+    P -.-> O
+    H -.-> O
+    K -.-> O
+    N -.-> O
+
+    %% Subgraph Styling
+    style DG fill:#f1f8e9,stroke:#8bc34a,stroke-width:2px
+    style TG fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    style SG fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    style MG fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
