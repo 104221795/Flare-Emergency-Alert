@@ -5,9 +5,15 @@ set -e
 HOOK_FILE=".git/hooks/pre-push"
 
 cat > "$HOOK_FILE" << 'EOF'
-#!/bin/bash
+#!/bin/sh
 # Submit AI logs to grading server before push
-python3 scripts/submit_log.py
+if command -v python3 >/dev/null 2>&1; then
+  python3 scripts/submit_log.py
+elif command -v python >/dev/null 2>&1; then
+  python scripts/submit_log.py
+else
+  echo "[ai-log] Python not found; skipping log submission."
+fi
 exit 0  # Never block push
 EOF
 
